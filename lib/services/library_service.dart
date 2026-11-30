@@ -89,7 +89,7 @@ class LibraryService extends ChangeNotifier {
   Future<void> _extractBundledPreloadPack() async {
     File? tempZip;
     try {
-      _preloadStatus = 'جاري فك ضغط الباقة الأوفلاين المدمجة (174 تلاوة)...';
+      _preloadStatus = 'جاري فك ضغط الباقة الأوفلاين المدمجة (206 ملف أوفلاين)...';
       _preloadProgress = 0.05;
       notifyListeners();
 

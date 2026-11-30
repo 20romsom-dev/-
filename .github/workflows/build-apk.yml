@@ -26,7 +26,7 @@ jobs:
         with:
           channel: stable
 
-      - name: Download & package 174 preloaded offline Quran recitations
+      - name: Download & package 206 preloaded offline audio tracks
         run: |
           python3 - << 'EOF'
           import os, urllib.request, zipfile, concurrent.futures
@@ -45,16 +45,27 @@ jobs:
           for rid, base in reciters.items():
               for s in surahs:
                   tasks.append((f"{rid}/{s}.mp3", f"{base}{s}.mp3"))
+          for i in range(68, 93):
+              s = f"{i:03d}"
+              tasks.append((f"nufais/{s}.mp3", f"https://cdn.mp3quran.net/audio/ahmad-nufais/r1/{s}.mp3"))
           for s in ["001", "036", "093", "094", "097", "108", "109", "112", "113", "114"]:
               tasks.append((f"minshawi_mujawwad/{s}.mp3", f"https://cdn.mp3quran.net/audio/muhammad-minshawi/r2/{s}.mp3"))
           tasks.append(("shuaisha/10.mp3", "https://archive.org/download/sheikh-abu-al-ainain-shuaisha/Ahzab%201-17%20-%2030%20Min.mp3"))
           tasks.append(("shuaisha/11.mp3", "https://archive.org/download/sheikh-abu-al-ainain-shuaisha/Alaq%20%26%20Qader%20-Philipes%20Recordes.mp3"))
+          tasks.append(("dj_mix/dj_1.mp3", "https://archive.org/download/jamendo-362238/01-1805766-Gianluca%20Luppi-DJ%20Alvin%20-%20The%20Beach%20_Extended%20Mix_.mp3"))
+          tasks.append(("dj_mix/dj_2.mp3", "https://archive.org/download/AdenBlenkinsoppAdensMix2/adensmix2_64kb.mp3"))
+          kids_base = "https://archive.org/download/sing-a-song-series-nursery-rhymes-childrens-songs-volume-2/"
+          tasks.append(("kids_songs/kids_1.mp3", kids_base + "01%20Baa%2C%20Baa%2C%20Black%20Sheep.mp3"))
+          tasks.append(("kids_songs/kids_2.mp3", kids_base + "02%20Come%20On%2C%20My%20Dear%20Pussy%20Cat.mp3"))
+          tasks.append(("kids_songs/kids_3.mp3", kids_base + "03%20Old%20MacDonald%20Had%20a%20Farm.mp3"))
+          tasks.append(("kids_songs/kids_4.mp3", kids_base + "04%20Calendar%20Song.mp3"))
+          tasks.append(("kids_songs/kids_5.mp3", kids_base + "05%20Humpty%20Dumpty.mp3"))
 
           def fetch(item):
               arcname, url = item
               try:
                   req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                  return (arcname, urllib.request.urlopen(req, timeout=30).read())
+                  return (arcname, urllib.request.urlopen(req, timeout=45).read())
               except Exception:
                   return (arcname, None)
 
@@ -78,12 +89,12 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: watar-sakeena-v1.0.0-apk
+          name: watar-sakeena-v1.1.0-apk
           path: build/app/outputs/flutter-apk/app-release.apk
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: "وتر وسكينة v1.0.0 (APK أوفلاين + أونلاين)"
+          tag_name: v1.1.0
+          name: "وتر وسكينة v1.1.0 (206 ملف أوفلاين + DJ Mix + أطفال + 26 فولدراً)"
           files: build/app/outputs/flutter-apk/app-release.apk

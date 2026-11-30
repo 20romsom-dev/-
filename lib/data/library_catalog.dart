@@ -174,7 +174,7 @@ class LibraryCatalog {
     AudioFolder(
       id: 'nufais',
       name: 'أحمد النفيس (مرتل)',
-      description: 'المصحف المرتل كامل (114 سورة) + 27 سورة جاهزة أوفلاين',
+      description: 'المصحف المرتل كامل (114 سورة) + 52 سورة جاهزة أوفلاين (جزء عمّ وتبارك + يس والرحمن)',
       category: MediaCategory.quran,
       icon: Icons.auto_stories_rounded,
       matchKeywords: ['نفيس', 'النفيس', 'nufais'],
@@ -560,6 +560,103 @@ class LibraryCatalog {
           'منوعات موسيقية عالمية هادئة',
         ],
       ),
+    ),
+    AudioFolder(
+      id: 'dj_mix',
+      name: 'تراكات ودي جي ميكس (DJ Mix)',
+      description: 'تراكات DJ Mix إلكترونية محمّلة أوفلاين جاهزة للتشغيل فوراً',
+      category: MediaCategory.music,
+      icon: Icons.album_rounded,
+      matchKeywords: ['dj', 'mix', 'دي جي', 'تراكات', 'ريمكس', 'remix'],
+      defaultTracks: const [
+        AudioTrack(
+          id: 'dj_mix_dj_1',
+          folderId: 'dj_mix',
+          title: 'DJ Alvin - The Beach (Extended House Mix)',
+          artist: 'Gianluca Luppi • DJ Mix',
+          category: MediaCategory.music,
+          onlineUrl:
+              'https://archive.org/download/jamendo-362238/01-1805766-Gianluca%20Luppi-DJ%20Alvin%20-%20The%20Beach%20_Extended%20Mix_.mp3',
+          subtitle: 'ميكس هاوس إلكتروني • Creative Commons',
+          isPreloaded: true,
+        ),
+        AudioTrack(
+          id: 'dj_mix_dj_2',
+          folderId: 'dj_mix',
+          title: 'Aden Electronic DJ Session (Full Non-Stop Mix)',
+          artist: 'DJ Aden • Non-Stop Mix',
+          category: MediaCategory.music,
+          onlineUrl:
+              'https://archive.org/download/AdenBlenkinsoppAdensMix2/adensmix2_64kb.mp3',
+          subtitle: 'جلسة دي جي متواصلة • Creative Commons',
+          isPreloaded: true,
+        ),
+      ],
+    ),
+    AudioFolder(
+      id: 'kids_songs',
+      name: 'أغاني وأناشيد للأطفال',
+      description: '5 أغاني أطفال محمّلة أوفلاين جاهزة للتشغيل فوراً بدون إنترنت',
+      category: MediaCategory.songs,
+      icon: Icons.child_care_rounded,
+      matchKeywords: ['اطفال', 'أطفال', 'kids', 'nursery', 'طيور الجنة'],
+      defaultTracks: const [
+        AudioTrack(
+          id: 'kids_songs_kids_1',
+          folderId: 'kids_songs',
+          title: 'Baa, Baa, Black Sheep (أغنية أطفال)',
+          artist: 'أغاني أطفال مرحة',
+          category: MediaCategory.songs,
+          onlineUrl:
+              'https://archive.org/download/sing-a-song-series-nursery-rhymes-childrens-songs-volume-2/01%20Baa%2C%20Baa%2C%20Black%20Sheep.mp3',
+          subtitle: 'أغنية أطفال تعليمية • محمّلة أوفلاين',
+          isPreloaded: true,
+        ),
+        AudioTrack(
+          id: 'kids_songs_kids_2',
+          folderId: 'kids_songs',
+          title: 'Come On, My Dear Pussy Cat (أغنية أطفال)',
+          artist: 'أغاني أطفال مرحة',
+          category: MediaCategory.songs,
+          onlineUrl:
+              'https://archive.org/download/sing-a-song-series-nursery-rhymes-childrens-songs-volume-2/02%20Come%20On%2C%20My%20Dear%20Pussy%20Cat.mp3',
+          subtitle: 'أغنية أطفال مرحة • محمّلة أوفلاين',
+          isPreloaded: true,
+        ),
+        AudioTrack(
+          id: 'kids_songs_kids_3',
+          folderId: 'kids_songs',
+          title: 'Old MacDonald Had a Farm (مزرعة ماكدونالد)',
+          artist: 'أغاني أطفال مرحة',
+          category: MediaCategory.songs,
+          onlineUrl:
+              'https://archive.org/download/sing-a-song-series-nursery-rhymes-childrens-songs-volume-2/03%20Old%20MacDonald%20Had%20a%20Farm.mp3',
+          subtitle: 'أغنية أطفال شهيرة • محمّلة أوفلاين',
+          isPreloaded: true,
+        ),
+        AudioTrack(
+          id: 'kids_songs_kids_4',
+          folderId: 'kids_songs',
+          title: 'Calendar Song (أغنية شهور السنة)',
+          artist: 'أغاني أطفال تعليمية',
+          category: MediaCategory.songs,
+          onlineUrl:
+              'https://archive.org/download/sing-a-song-series-nursery-rhymes-childrens-songs-volume-2/04%20Calendar%20Song.mp3',
+          subtitle: 'أغنية أطفال تعليمية • محمّلة أوفلاين',
+          isPreloaded: true,
+        ),
+        AudioTrack(
+          id: 'kids_songs_kids_5',
+          folderId: 'kids_songs',
+          title: 'Humpty Dumpty (همبتي دمبتي)',
+          artist: 'أغاني أطفال مرحة',
+          category: MediaCategory.songs,
+          onlineUrl:
+              'https://archive.org/download/sing-a-song-series-nursery-rhymes-childrens-songs-volume-2/05%20Humpty%20Dumpty.mp3',
+          subtitle: 'أغنية أطفال كلاسيكية • محمّلة أوفلاين',
+          isPreloaded: true,
+        ),
+      ],
     ),
   ];
 

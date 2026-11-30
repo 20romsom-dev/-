@@ -520,7 +520,7 @@ class _HomeShellState extends State<HomeShell> {
                       Padding(
                         padding: const EdgeInsets.only(left: 8),
                         child: ChoiceChip(
-                          label: const Text('الكل (24)'),
+                          label: const Text('الكل (26)'),
                           selected: _selectedCategory == null,
                           selectedColor: AppTheme.amberPrimary,
                           labelStyle: TextStyle(
@@ -565,6 +565,9 @@ class _HomeShellState extends State<HomeShell> {
                 final tracks = widget.library.getTracksForFolder(folder.id);
                 final offlineCount =
                     tracks.where((t) => t.hasOfflineFile).length;
+                final onlineOnlyCount = tracks
+                    .where((t) => !t.hasOfflineFile && t.hasOnlineSource)
+                    .length;
 
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
@@ -577,7 +580,9 @@ class _HomeShellState extends State<HomeShell> {
                         color: AppTheme.surfaceDark,
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.06),
+                          color: offlineCount > 0
+                              ? AppTheme.emeraldAccent.withValues(alpha: 0.28)
+                              : Colors.white.withValues(alpha: 0.06),
                         ),
                       ),
                       child: Row(
@@ -605,38 +610,65 @@ class _HomeShellState extends State<HomeShell> {
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  '${folder.category.arabicTitle} • ${tracks.length} مقطع',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: AppTheme.textSecondary,
-                                  ),
+                                const SizedBox(height: 4),
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 4,
+                                  children: [
+                                    if (offlineCount > 0)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: AppTheme.emeraldAccent
+                                              .withValues(alpha: 0.16),
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                        ),
+                                        child: Text(
+                                          '$offlineCount أوفلاين ✓',
+                                          style: const TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                            color: AppTheme.emeraldAccent,
+                                          ),
+                                        ),
+                                      ),
+                                    if (onlineOnlyCount > 0)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: AppTheme.amberPrimary
+                                              .withValues(alpha: 0.16),
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                        ),
+                                        child: Text(
+                                          '$onlineOnlyCount يحتاج نت ☁',
+                                          style: const TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                            color: AppTheme.amberLight,
+                                          ),
+                                        ),
+                                      ),
+                                    if (offlineCount == 0 &&
+                                        onlineOnlyCount == 0)
+                                      Text(
+                                        '${tracks.length} مقطع • جاهز للاستيراد / الروابط',
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          color: AppTheme.textSecondary,
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ],
                             ),
                           ),
-                          if (offlineCount > 0)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 5),
-                              decoration: BoxDecoration(
-                                color: AppTheme.emeraldAccent
-                                    .withValues(alpha: 0.16),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                '$offlineCount أوفلاين',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.emeraldAccent,
-                                ),
-                              ),
-                            )
-                          else
-                            const Icon(Icons.chevron_left_rounded,
-                                color: AppTheme.textSecondary),
+                          const Icon(Icons.chevron_left_rounded,
+                              color: AppTheme.textSecondary),
                         ],
                       ),
                     ),

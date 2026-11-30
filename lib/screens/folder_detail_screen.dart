@@ -25,7 +25,7 @@ class FolderDetailScreen extends StatefulWidget {
 
 class _FolderDetailScreenState extends State<FolderDetailScreen> {
   String _query = '';
-  bool _onlyOffline = false;
+  String _filterMode = 'all'; // 'all' | 'offline' | 'online'
   bool _batchDownloading = false;
 
   @override
@@ -45,7 +45,11 @@ class _FolderDetailScreenState extends State<FolderDetailScreen> {
               .length;
 
           final filtered = allTracks.where((t) {
-            if (_onlyOffline && !t.hasOfflineFile) return false;
+            if (_filterMode == 'offline' && !t.hasOfflineFile) return false;
+            if (_filterMode == 'online' &&
+                (t.hasOfflineFile || !t.hasOnlineSource)) {
+              return false;
+            }
             if (_query.isNotEmpty &&
                 !t.title.toLowerCase().contains(_query.toLowerCase())) {
               return false;
@@ -303,29 +307,62 @@ class _FolderDetailScreenState extends State<FolderDetailScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                onChanged: (v) => setState(() => _query = v),
-                                decoration: const InputDecoration(
-                                  hintText: 'ابحث داخل الفولدر...',
-                                  prefixIcon: Icon(Icons.search_rounded),
-                                  isDense: true,
-                                  contentPadding: EdgeInsets.symmetric(vertical: 10),
+                        TextField(
+                          onChanged: (v) => setState(() => _query = v),
+                          decoration: const InputDecoration(
+                            hintText: 'ابحث داخل الفولدر...',
+                            prefixIcon: Icon(Icons.search_rounded),
+                            isDense: true,
+                            contentPadding: EdgeInsets.symmetric(vertical: 10),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              ChoiceChip(
+                                label: Text('الكل (${allTracks.length})'),
+                                selected: _filterMode == 'all',
+                                selectedColor: AppTheme.amberPrimary,
+                                labelStyle: TextStyle(
+                                  color: _filterMode == 'all'
+                                      ? AppTheme.bgMidnight
+                                      : AppTheme.textPrimary,
+                                  fontWeight: FontWeight.bold,
                                 ),
+                                onSelected: (_) =>
+                                    setState(() => _filterMode = 'all'),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            FilterChip(
-                              label: const Text('أوفلاين فقط'),
-                              selected: _onlyOffline,
-                              selectedColor:
-                                  AppTheme.emeraldAccent.withValues(alpha: 0.25),
-                              checkmarkColor: AppTheme.emeraldAccent,
-                              onSelected: (v) => setState(() => _onlyOffline = v),
-                            ),
-                          ],
+                              const SizedBox(width: 8),
+                              ChoiceChip(
+                                label: Text('محمّل أوفلاين ✓ ($offlineCount)'),
+                                selected: _filterMode == 'offline',
+                                selectedColor:
+                                    AppTheme.emeraldAccent.withValues(alpha: 0.25),
+                                labelStyle: const TextStyle(
+                                  color: AppTheme.emeraldAccent,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                onSelected: (_) =>
+                                    setState(() => _filterMode = 'offline'),
+                              ),
+                              const SizedBox(width: 8),
+                              ChoiceChip(
+                                label: Text(
+                                    'يحتاج نت ☁ ($onlineDownloadableCount)'),
+                                selected: _filterMode == 'online',
+                                selectedColor:
+                                    AppTheme.amberPrimary.withValues(alpha: 0.25),
+                                labelStyle: const TextStyle(
+                                  color: AppTheme.amberLight,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                onSelected: (_) =>
+                                    setState(() => _filterMode = 'online'),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -354,7 +391,10 @@ class _FolderDetailScreenState extends State<FolderDetailScreen> {
                             border: Border.all(
                               color: isCurrent
                                   ? AppTheme.amberPrimary.withValues(alpha: 0.5)
-                                  : Colors.white.withValues(alpha: 0.05),
+                                  : track.hasOfflineFile
+                                      ? AppTheme.emeraldAccent
+                                          .withValues(alpha: 0.25)
+                                      : Colors.white.withValues(alpha: 0.05),
                             ),
                           ),
                           child: ListTile(
@@ -362,11 +402,10 @@ class _FolderDetailScreenState extends State<FolderDetailScreen> {
                                 horizontal: 14, vertical: 4),
                             onTap: () async {
                               if (!track.isPlayable) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                        'استخدم "استيراد MP3" أو "استيراد ZIP" أو "رابط أونلاين" لإضافة الملفات الصوتية لهذا الفولدر.'),
-                                  ),
+                                await showImportUrlSheet(
+                                  context,
+                                  library: widget.library,
+                                  folder: folder,
                                 );
                                 return;
                               }
@@ -402,8 +441,8 @@ class _FolderDetailScreenState extends State<FolderDetailScreen> {
                                     : track.hasOfflineFile
                                         ? Icons.offline_pin_rounded
                                         : track.hasOnlineSource
-                                            ? Icons.play_arrow_rounded
-                                            : Icons.library_music_outlined,
+                                            ? Icons.cloud_queue_rounded
+                                            : Icons.add_link_rounded,
                                 color: isCurrent
                                     ? AppTheme.amberLight
                                     : track.hasOfflineFile
@@ -424,18 +463,52 @@ class _FolderDetailScreenState extends State<FolderDetailScreen> {
                                     : AppTheme.textPrimary,
                               ),
                             ),
-                            subtitle: Text(
-                              track.hasOfflineFile
-                                  ? 'محفوظ أوفلاين ✓ • ${track.subtitle ?? track.artist}'
-                                  : (track.subtitle ?? track.artist),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: track.hasOfflineFile
-                                    ? AppTheme.emeraldAccent
-                                    : AppTheme.textSecondary,
-                              ),
+                            subtitle: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 7, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: track.hasOfflineFile
+                                        ? AppTheme.emeraldAccent
+                                            .withValues(alpha: 0.18)
+                                        : track.hasOnlineSource
+                                            ? AppTheme.amberPrimary
+                                                .withValues(alpha: 0.18)
+                                            : Colors.white
+                                                .withValues(alpha: 0.08),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    track.hasOfflineFile
+                                        ? 'محمّل أوفلاين ✓'
+                                        : track.hasOnlineSource
+                                            ? 'يحتاج نت ☁'
+                                            : 'أضف رابط / MP3 +',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: track.hasOfflineFile
+                                          ? AppTheme.emeraldAccent
+                                          : track.hasOnlineSource
+                                              ? AppTheme.amberLight
+                                              : AppTheme.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    track.artist,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: AppTheme.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
