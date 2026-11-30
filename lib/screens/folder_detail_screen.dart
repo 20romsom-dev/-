@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/audio_models.dart';
 import '../services/audio_player_service.dart';
@@ -27,6 +28,18 @@ class _FolderDetailScreenState extends State<FolderDetailScreen> {
   String _query = '';
   String _filterMode = 'all'; // 'all' | 'offline' | 'online'
   bool _batchDownloading = false;
+
+  Future<void> _launchOnlineSearch(String query) async {
+    final encoded = Uri.encodeQueryComponent(query);
+    final uri = Uri.parse('https://www.youtube.com/results?search_query=$encoded');
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر فتح المشغل الأونلاين')),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -182,6 +195,28 @@ class _FolderDetailScreenState extends State<FolderDetailScreen> {
                                     icon: const Icon(Icons.play_arrow_rounded),
                                     label: const Text(
                                       'تشغيل الأوفلاين',
+                                      style: TextStyle(fontWeight: FontWeight.bold),
+                                    ),
+                                  ),
+                                ),
+                              if (folder.category != MediaCategory.quran)
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 8),
+                                  child: ElevatedButton.icon(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppTheme.roseAccent,
+                                      foregroundColor: Colors.white,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    onPressed: () => _launchOnlineSearch(
+                                      '${folder.name} playlist اغاني كاملة',
+                                    ),
+                                    icon: const Icon(Icons.play_circle_fill_rounded,
+                                        size: 20),
+                                    label: const Text(
+                                      'بلايليست أونلاين',
                                       style: TextStyle(fontWeight: FontWeight.bold),
                                     ),
                                   ),
@@ -402,10 +437,8 @@ class _FolderDetailScreenState extends State<FolderDetailScreen> {
                                 horizontal: 14, vertical: 4),
                             onTap: () async {
                               if (!track.isPlayable) {
-                                await showImportUrlSheet(
-                                  context,
-                                  library: widget.library,
-                                  folder: folder,
+                                await _launchOnlineSearch(
+                                  '${track.artist} ${track.title}',
                                 );
                                 return;
                               }
@@ -432,7 +465,8 @@ class _FolderDetailScreenState extends State<FolderDetailScreen> {
                                     : track.hasOnlineSource
                                         ? AppTheme.amberPrimary
                                             .withValues(alpha: 0.15)
-                                        : Colors.white.withValues(alpha: 0.06),
+                                        : AppTheme.roseAccent
+                                            .withValues(alpha: 0.16),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Icon(
@@ -442,14 +476,14 @@ class _FolderDetailScreenState extends State<FolderDetailScreen> {
                                         ? Icons.offline_pin_rounded
                                         : track.hasOnlineSource
                                             ? Icons.cloud_queue_rounded
-                                            : Icons.add_link_rounded,
+                                            : Icons.play_circle_outline_rounded,
                                 color: isCurrent
                                     ? AppTheme.amberLight
                                     : track.hasOfflineFile
                                         ? AppTheme.emeraldAccent
                                         : track.hasOnlineSource
                                             ? AppTheme.amberPrimary
-                                            : AppTheme.textSecondary,
+                                            : AppTheme.roseAccent,
                               ),
                             ),
                             title: Text(
@@ -475,8 +509,8 @@ class _FolderDetailScreenState extends State<FolderDetailScreen> {
                                         : track.hasOnlineSource
                                             ? AppTheme.amberPrimary
                                                 .withValues(alpha: 0.18)
-                                            : Colors.white
-                                                .withValues(alpha: 0.08),
+                                            : AppTheme.roseAccent
+                                                .withValues(alpha: 0.18),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
@@ -484,7 +518,7 @@ class _FolderDetailScreenState extends State<FolderDetailScreen> {
                                         ? 'محمّل أوفلاين ✓'
                                         : track.hasOnlineSource
                                             ? 'يحتاج نت ☁'
-                                            : 'أضف رابط / MP3 +',
+                                            : 'بلايليست أونلاين ▶',
                                     style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
@@ -492,7 +526,7 @@ class _FolderDetailScreenState extends State<FolderDetailScreen> {
                                           ? AppTheme.emeraldAccent
                                           : track.hasOnlineSource
                                               ? AppTheme.amberLight
-                                              : AppTheme.textSecondary,
+                                              : AppTheme.roseAccent,
                                     ),
                                   ),
                                 ),
